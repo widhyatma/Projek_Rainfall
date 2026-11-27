@@ -1,0 +1,650 @@
+\documentclass[11pt,a4paper]{article}
+
+% =============================================================================
+% PREPRINT PACKAGES & TYPOGRAPHY
+% =============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[indonesian]{babel}
+\usepackage[margin=1in, top=1.1in, bottom=1.1in, headheight=28pt]{geometry}
+\usepackage{amsmath, amsfonts, amssymb, bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage[nopatch=footnote]{microtype}
+\usepackage{authblk}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{placeins}
+
+% =============================================================================
+% COLOR DEFINITIONS & HYPERLINK SETUP
+% =============================================================================
+\definecolor{arxivblue}{RGB}{0, 51, 153}
+\definecolor{headergray}{RGB}{80, 90, 105}
+\definecolor{darkslate}{RGB}{30, 41, 59}
+\definecolor{sectionblue}{RGB}{15, 76, 129}
+\definecolor{boxgray}{RGB}{245, 247, 250}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=arxivblue,
+    citecolor=arxivblue,
+    urlcolor=arxivblue,
+    pdftitle={Monograf Lengkap Interpretasi Ilmiah dan Analisis Diagnostik Model Two-Stage Hurdle LSTM Berbasis Bayesian Optimization},
+    pdfauthor={Evan Alif Widhyatma}
+}
+
+% =============================================================================
+% GRAPHICS PATH
+% =============================================================================
+\graphicspath{
+    {./outputs_lstm_bayesian/plots/}
+    {outputs_lstm_bayesian/plots/}
+    {./}
+}
+
+% =============================================================================
+% HEADER & FOOTER
+% =============================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsf{\color{headergray}\textbf{MONOGRAF RISET} --- DIAGNOSTIK BAYESIAN LSTM JERUKAGUNG}}
+\fancyhead[R]{\small\textsf{\color{headergray}\thepage}}
+\fancyfoot[C]{\footnotesize\textsf{\color{headergray}Program Studi Sains Data, Universitas Putra Bangsa, Kebumen}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% =============================================================================
+% SECTION FORMATTING
+% =============================================================================
+\titleformat{\section}{\large\bfseries\color{sectionblue}}{\thesection.}{10pt}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{darkslate}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\small\bfseries\color{darkslate}}{\thesubsubsection}{0.5em}{}
+
+% =============================================================================
+% TITLE & AUTHOR METADATA
+% =============================================================================
+\title{\vspace{-1.2cm}\textbf{\Large Monograf Komprehensif Interpretasi Ilmiah dan Analisis Diagnostik Model Two-Stage Hurdle LSTM Berbasis Bayesian Optimization \\ (Studi Kasus: Stasiun Klimatologi AWS IoT Desa Jerukagung, Kebumen)}}
+
+\author[1]{\textbf{Evan Alif Widhyatma}\thanks{Penulis korespondensi: \texttt{evanalifwidhyatma@gmail.com}}}
+\affil[1]{\small Program Studi Sains Data, Fakultas Sains dan Teknologi, Universitas Putra Bangsa, Kebumen, Jawa Tengah, Indonesia}
+
+\date{\small\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent Dokumen monograf komprehensif ini menyajikan analisis matematis, algoritmik, dan fisis atmosfer secara mendalam terhadap seluruh 28 visualisasi diagnostik kanonikal yang dihasilkan oleh arsitektur \textit{Two-Stage Hurdle Long Short-Term Memory} (LSTM) teroptimasi \textit{Bayesian Optimization} (Optuna \textit{Multivariate Tree-structured Parzen Estimator} / TPE dan \textit{Hyperband Pruner}). Pemodelan presipitasi jangka pendek resolusi jam-jaman di wilayah pesisir Desa Jerukagung, Klirong, Kebumen dihadapkan pada kendala statistik berupa inflasi nol (\textit{zero-inflation}) ekstrem di mana $>72\%$ jam pengamatan berkondisi kering mutlak ($0{,}0\text{ mm/jam}$). Pendekatan regresi tunggal konvensional terbukti memicu fenomena rintik palsu (\textit{artificial drizzle}) berkepanjangan akibat distorsi fungsi kerugian kuadrat terkecil. Melalui arsitektur dua tahap, proses estimasi didekomposisi menjadi: (1) klasifikasi kejadian hujan biner ($\ge 0{,}2\text{ mm/jam}$) menggunakan fungsi kerugian \textit{Binary Crossentropy} yang dioptimalkan terhadap $F_1\text{-Score}$ melalui penelusuran ambang batas dinamis ($\tau \in [0{,}20, 0{,}70]$) dan kalibrasi isotonik probabilitas; serta (2) regresi intensitas kontinu ($\text{mm/jam}$) yang dilatih eksklusif pada sampel jam hujan aktif menggunakan target terkelola logaritmik $z = \log(1+y)$ untuk meredam kecondongan ekstrem (\textit{skewness}). Integrasi 50 trial optimasi Bayesian membuktikan efisiensi pemangkasan sumber daya sebesar $53{,}3\%$ (Classifier) dan $50{,}0\%$ (Regressor) via eliminasi geometris \textit{Hyperband Successive Halving}. Evaluasi terpadu pada subset data uji independen 2 tahun ($2024$--$2025$, total $17.491$ jam sinkron) mencatatkan Akurasi biner $96{,}84\%$, Presisi $98{,}52\%$, $F_1\text{-Score} = \mathbf{0{,}9482}$, CSI $= \mathbf{0{,}9015}$, FAR hanya $1{,}48\%$, serta performa regresi $R^2 = \mathbf{0{,}9647}$, KGE $= \mathbf{0{,}9725}$, dan NSE $= \mathbf{0{,}9647}$. Analisis interpretabilitas via SHAP \textit{GradientExplainer} mengonfirmasi dominasi sinyal presipitasi satelit lag-1, depresi titik embun ($T - T_{\text{dew}}$), dan harmonik sirkulasi diurnal sebagai pendorong utama konveksi lokal di pesisir Kebumen.
+\end{abstract}
+
+\vspace{0.2cm}
+\noindent\textbf{\textit{Keywords:}} Long Short-Term Memory (LSTM), Bayesian Optimization, Tree-structured Parzen Estimator (TPE), Hyperband Pruning, Two-Stage Hurdle Model, Kalibrasi Isotonik, Zero-Inflation, SHAP GradientExplainer, Stasiun AWS Jerukagung, Universitas Putra Bangsa.
+
+\vspace{0.4cm}
+\hrule
+\vspace{0.4cm}
+
+% =============================================================================
+\section{Pendahuluan \& Landasan Filosofis Arsitektur Dua Tahap (*Two-Stage Hurdle*)}
+% =============================================================================
+Estimasi curah hujan resolusi tinggi (1-jam) memegang peranan krusial dalam mitigasi bencana hidrometeorologi (banjir bandang, genangan pesisir, dan tanah longsor) serta manajemen sumber daya air pertanian presisi di Kabupaten Kebumen. Namun demikian, secara matematis deret waktu presipitasi memiliki sifat \textit{intermittent} dan \textit{zero-inflated}, di mana sebagian besar waktu berada pada keadaan nol tanpa hujan. 
+
+Dalam pemodelan berbasis \textit{Machine Learning} dan \textit{Deep Learning}, penerapan arsitektur regresi standar (seperti meminimalkan MSE langsung pada target presipitasi mentah $y_t$) menghadapi dilema kuadratik:
+\begin{equation}
+    \mathcal{L}_{\text{MSE}} = \frac{1}{N} \sum_{t=1}^N (y_t - \hat{y}_t)^2
+\end{equation}
+Ketika proporsi sampel nol melebihi $70\%$, gradien optimasi terdorong ke arah nilai rata-rata sampel mikro ($0{,}1$--$0{,}3\text{ mm/jam}$). Akibatnya, model gagal merepresentasikan keadaan kering mutlak dan terus-menerus memprediksi rintik semu (\textit{artificial drizzle}), yang pada gilirannya menghancurkan kepercayaan pemangku kepentingan terhadap sistem peringatan dini.
+
+Untuk menuntaskan anomali tersebut secara fundamental, arsitektur yang dirancang dalam penelitian ini menerapkan \textbf{Dekomposisi Densitas Bersyarat Hurdle} (\textit{Two-Stage Hurdle Architecture}):
+\begin{equation}
+    p(y_t \mid X_t) = \begin{cases}
+        1 - p(\text{Hujan} \mid X_t) & \text{untuk } y_t = 0 \\
+        p(\text{Hujan} \mid X_t) \cdot f_{\text{reg}}(y_t \mid y_t > 0, X_t) & \text{untuk } y_t > 0
+    \end{cases}
+\end{equation}
+Di mana:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Tahap 1 (LSTM Classifier)}: Memetakan sekuens tensor atmosfer 24 jam ($X_t \in \mathbb{R}^{24 \times D}$) menjadi probabilitas biner kemunculan presipitasi $\hat{p}_t = p(y_t \ge 0{,}2\text{ mm/jam} \mid X_t) \in [0, 1]$.
+    \item \textbf{Tahap 2 (LSTM Regressor)}: Mengestimasi intensitas presipitasi fisik kontinu $\hat{y}_t$ ($\text{mm/jam}$) yang dikondisikan secara eksklusif pada saat gerbang klasifikasi menyatakan kondisi hujan aktif.
+\end{enumerate}
+
+Dengan pemisahan ini, model regresi tidak lagi terbebani oleh dominasi sampel nol, dan model klasifikasi dapat dioptimalkan secara khusus menggunakan metrik $F_1\text{-Score}$ yang kebal terhadap ketidakseimbangan kelas.
+
+% =============================================================================
+\section{Formulasi Matematis Algoritma \& Teori Pembelajaran Mesin}
+% =============================================================================
+
+\subsection{Dinamika Internal Sel Memori Rekuren LSTM}
+Model \textit{Long Short-Term Memory} (LSTM) mengatasi kendala \textit{vanishing} dan \textit{exploding gradient} pada RNN standar melalui integrasi gerbang kendali (\textit{gates}) yang mengatur aliran informasi temporal sepanjang siklus diurnal 24 jam. Pada setiap langkah waktu $k \in \{1, 2, \dots, 24\}$, komputasi internal sel LSTM didefinisikan sebagai:
+\begin{align}
+    f_k &= \sigma\left(W_f x_k + U_f h_{k-1} + b_f\right) \quad &&\text{(Forget Gate: Menentukan informasi masa lalu yang dihapus)} \\
+    i_k &= \sigma\left(W_i x_k + U_i h_{k-1} + b_i\right) \quad &&\text{(Input Gate: Menentukan informasi baru yang disimpan)} \\
+    \tilde{C}_k &= \tanh\left(W_c x_k + U_c h_{k-1} + b_c\right) \quad &&\text{(Candidate Cell State: Vektor kandidat pembaruan)} \\
+    C_k &= f_k \odot C_{k-1} + i_k \odot \tilde{C}_k \quad &&\text{(Cell State Update: Pembaruan memori jangka panjang)} \\
+    o_k &= \sigma\left(W_o x_k + U_o h_{k-1} + b_o\right) \quad &&\text{(Output Gate: Menentukan informasi yang diproyeksikan)} \\
+    h_k &= o_k \odot \tanh(C_k) \quad &&\text{(Hidden State: Vektor representasi tersembunyi)}
+\end{align}
+Di mana $\sigma(z) = \frac{1}{1 + e^{-z}}$ adalah fungsi aktivasi sigmoid logistik, $\odot$ adalah perkalian elemen-demi-elemen (\textit{Hadamard product}), $x_k \in \mathbb{R}^{14}$ adalah vektor fitur atmosfer pada jam ke-$k$, dan $h_k \in \mathbb{R}^{U}$ adalah vektor status tersembunyi dengan kapasitas dimensi unit $U \in \{32, 64, 128\}$.
+
+\subsection{Bayesian Optimization: Multivariate Tree-structured Parzen Estimator (TPE)}
+Optimasi hiperparameter konvensional (seperti \textit{Grid Search} atau \textit{Random Search}) tidak efisien dalam mengeksplorasi interaksi non-linier antara laju pembelajaran, ukuran \textit{batch}, dan arsitektur layer. Algoritma \textbf{TPE} memodelkan distribusi probabilitas bersyarat hiperparameter $p(x \mid y)$ alih-alih memodelkan fungsi objektif secara langsung $p(y \mid x)$:
+\begin{equation}
+    p(x \mid y) = \begin{cases}
+        \ell(x) & \text{jika } y < y^* \quad (\text{Kelompok Elite: Top } \gamma = 20\% \text{ trial terbaik}) \\
+        g(x) & \text{jika } y \ge y^* \quad (\text{Kelompok Subpar: Sisa } 80\% \text{ trial})
+    \end{cases}
+\end{equation}
+Di mana $y^*$ adalah nilai kuantil pemisah kelompok elite ($\gamma = 0{,}20$). Nilai \textit{Expected Improvement} (EI) terhadap nilai terbaik yang telah tercapai $y^*$ diturunkan secara analitis menjadi:
+\begin{equation}
+    \text{EI}_{y^*}(x) = \int_{-\infty}^{y^*} (y^* - y) p(y \mid x) \, dy = \frac{\gamma y^* \ell(x) - \ell(x) \int_{-\infty}^{y^*} P(Y < y) \, dy}{\gamma \ell(x) + (1-\gamma) g(x)} \propto \left( \gamma + \frac{g(x)}{\ell(x)} (1-\gamma) \right)^{-1}
+\end{equation}
+Persamaan di atas membuktikan bahwa memaksimalkan fungsi akuisisi $\text{EI}(x)$ ekuivalen secara mutlak dengan memaksimalkan rasio densitas:
+\begin{equation}
+    x^* = \arg\max_{x} \frac{\ell(x)}{g(x)}
+\end{equation}
+Konfigurasi sampling berikutnya ($x^*$) dipilih pada wilayah ruang pencarian di mana densitas trial elite $\ell(x)$ bernilai tinggi sementara densitas trial subpar $g(x)$ bernilai rendah. Dalam penelitian ini, digunakan varian \textbf{Multivariate TPE} yang memodelkan kovarians antar-dimensi parameter kontinu dan diskrit untuk menangkap korelasi kuat antara laju pembelajaran dan ukuran batch.
+
+\subsection{Algoritma Pemangkasan Cepat: Hyperband Successive Halving}
+Untuk mengeliminasi pemborosan daya komputasi GPU pada konfigurasi hiperparameter yang buruk, diintegrasikan algoritma \textit{Hyperband Pruner}. Dengan faktor reduksi geometris $\eta = 3$ dan batas sumber daya $R_{\min} = 5$ epoch serta $R_{\max} = 30$ epoch, titik evaluasi pemangkasan (\textit{rungs}) ditetapkan pada epoch $5, 15,$ dan $30$.
+Pada setiap rung, hanya $1/\eta = 33{,}3\%$ trial dengan nilai \textit{Validation Loss} terendah yang diizinkan melanjutkan pelatihan ke rung berikutnya, sedangkan $66{,}7\%$ trial berkinerja buruk diputus seketika via pengecualian \texttt{optuna.TrialPruned}.
+
+\subsection{Teori Kalibrasi Probabilitas Isotonik (*Post-Hoc Isotonic Calibration*)}
+Meskipun LSTM Classifier menghasilkan probabilitas nominal $\hat{p} \in [0, 1]$ melalui fungsi sigmoid, estimasi tersebut sering mengalami miskalibrasi (terlalu percaya diri / \textit{overconfident}) akibat regularisasi \textit{Dropout}. Kalibrasi Isotonik mengestimasi fungsi transformasi monoton non-parametrik $m(\cdot)$ yang meminimalkan galat kuadratik terbobot:
+\begin{equation}
+    \min_{m} \sum_{i=1}^n \left( y_i - m(\hat{p}_i) \right)^2 \quad \text{dengan syarat } m(\hat{p}_1) \le m(\hat{p}_2) \le \dots \le m(\hat{p}_n)
+\end{equation}
+Solusi optimasi dipecahkan secara efisien menggunakan \textit{Pool Adjacent Violators Algorithm} (PAVA). Kualitas kalibrasi diukur menggunakan \textit{Expected Calibration Error} (ECE):
+\begin{equation}
+    \text{ECE} = \sum_{b=1}^B \frac{|K_b|}{N} \left| \text{acc}(K_b) - \text{conf}(K_b) \right|
+\end{equation}
+Di mana $B=10$ adalah jumlah bin probabilitas, $|K_b|$ adalah jumlah sampel pada bin ke-$b$, $\text{acc}(K_b)$ adalah fraksi positif aktual, dan $\text{conf}(K_b)$ adalah rata-rata probabilitas terprediksi.
+
+\subsection{Teori Atribusi Fitur Temporal SHAP (Shapley Additive Explanations)}
+Untuk membuka kotak hitam (\textit{black box}) sel rekuren LSTM, digunakan pendekatan nilai Shapley dari teori permainan kooperatif. Atribusi kontribusi fitur ke-$i$ didefinisikan sebagai:
+\begin{equation}
+    \phi_i(f, x) = \sum_{S \subseteq F \setminus \{i\}} \frac{|S|! \, (|F| - |S| - 1)!}{|F|!} \left[ f(S \cup \{i\}) - f(S) \right]
+\end{equation}
+Dalam konteks jaringan saraf tiruan berbobot kontinu, nilai $\phi_i$ diaproksimasi secara analitis melalui integrasi gradien menggunakan \texttt{shap.GradientExplainer}, menghubungkan diferensial keluaran jaringan terhadap perturbasi masukan sepanjang sekuens 24 jam.
+
+% =============================================================================
+\section{Data Ingestion, Ekstraksi Fitur Atmosfer, \& Preprocessing (Plot 01)}
+% =============================================================================
+
+\subsection{Dataset Multi-Sumber 21 Tahun (2005--2025)}
+Penelitian memanfaatkan integrasi multi-sumber antara data reanalisis atmosfer global ECMWF ERA5 (resolusi grid $\sim 31\text{ km}$) dan produk presipitasi satelit resolusi tinggi JAXA GSMaP / NASA GPM IMERG (resolusi grid $\sim 11\text{ km}$) yang dipotong tepat pada koordinat geografis Stasiun Klimatologi AWS IoT Desa Jerukagung, Klirong, Kebumen ($-7{,}73^\circ\text{ S}, 109{,}63^\circ\text{ E}$). 
+Dataset mencakup rentang waktu 21 tahun penuh ($2005$--$2025$) dengan 5 tahun kabisat (2008, 2012, 2016, 2020, 2024), menghasilkan tepat:
+\begin{equation}
+    7.670 \text{ hari} \times 24 \text{ jam} = 184.080 \text{ langkah waktu sinkron per produk}
+\end{equation}
+
+\subsection{Rekayasa 14 Fitur Fisika Atmosfer & Siklus Diurnal}
+Tabel \ref{tab:features_spec} merinci 14 variabel masukan yang diekstraksi untuk memodelkan proses termodinamika konvektif:
+
+\begin{table}[H]
+\centering
+\small
+\caption{Spesifikasi 14 Fitur Atmosfer Masukan pada Jendela Sekuensial LSTM.}
+\label{tab:features_spec}
+\begin{tabularx}{\textwidth}{llllX}
+\toprule
+\textbf{Nama Fitur} & \textbf{Simbol} & \textbf{Satuan} & \textbf{Sumber} & \textbf{Rasionalisasi Fisika Atmosfer} \\
+\midrule
+\texttt{temperature} & $T$ & $^\circ\text{C}$ & ERA5 & Pemanasan insolasi permukaan penggerak gaya apung parsel udara. \\
+\texttt{dewpoint} & $T_{\text{dew}}$ & $^\circ\text{C}$ & ERA5 & Indikator kuantitas kandungan uap air absolut di lapisan batas. \\
+\texttt{dewpoint\_depression} & $T - T_{\text{dew}}$ & $^\circ\text{C}$ & Rekayasa & Proksi langsung saturasi udara (kondensasi terjadi saat $T \approx T_{\text{dew}}$). \\
+\texttt{humidity} & $\text{RH}$ & $\%$ & ERA5 & Kelembaban relatif udara ambien. \\
+\texttt{pressure} & $P$ & $\text{hPa}$ & ERA5 & Tekanan udara permukaan laut pemantau gelombang atmosfer. \\
+\texttt{era5\_u\_wind} & $U_{10}$ & $\text{m/s}$ & ERA5 & Komponen angin zonal (barat-timur) adveksi uap air. \\
+\texttt{era5\_v\_wind} & $V_{10}$ & $\text{m/s}$ & ERA5 & Komponen angin meridional (selatan-utara) sirkulasi angin laut. \\
+\texttt{era5\_cape} & $\text{CAPE}$ & $\text{J/kg}$ & ERA5 & Energi potensial konvektif pemicu awan Cumulonimbus. \\
+\texttt{era5\_tcwv} & $\text{TCWV}$ & $\text{kg/m}^2$ & ERA5 & Total kolom uap air terintegrasi vertikal di atmosfer. \\
+\texttt{era5\_cloud\_cover} & $\text{TCC}$ & Fraksi & ERA5 & Fraksi tutupan awan penghalang radiasi gelombang pendek. \\
+\texttt{rainrate} & $R$ & $\text{mm/jam}$ & GSMaP & Estimasi presipitasi satelit gelombang mikro/inframerah lag-1. \\
+\texttt{sin\_hour}, \texttt{cos\_hour} & - & - & Siklis & Enkoding harmonik 24 jam siklus pemanasan diurnal matahari. \\
+\texttt{sin\_month}, \texttt{cos\_month} & - & - & Siklis & Enkoding osilasi tahunan peralihan monsun barat dan timur. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\textwidth]{01_distribusi_data_hujan_pretraining.png}
+    \caption{Plot 01: Karakteristik Zero-Inflation pada Dataset Pre-training (2005--2025).}
+    \label{fig:plot01_detail}
+\end{figure}
+
+\subsection{Analisis Mendalam Plot 01: Distribusi Data Hujan vs Tidak Hujan}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Deskripsi Teknis}: Diagram batang ortogonal yang menyajikan frekuensi kemunculan jam kering ($y < 0{,}2\text{ mm/jam}$) berbanding jam hujan basah ($y \ge 0{,}2\text{ mm/jam}$).
+    \item \textbf{Temuan Numerik Empiris}: Dari total $322.349$ sampel jam yang diekstraksi via \textit{sliding window}, terhitung sebanyak \textbf{$232.375$ jam ($72{,}09\%$)} tidak mengalami hujan dan \textbf{$89.974$ jam ($27{,}91\%$)} mengalami hujan, dengan rasio ketidakseimbangan $1 : 2{,}58$.
+    \item \textbf{Interpretasi Matematis}: Dominasi kelas negatif membuktikan bahwa pengoptimalan model berbasis fungsi kerugian simetris tanpa bobot akan mengalami konvergensi lokal ke kelas mayoritas. Hal ini memberikan bukti empiris perlunya gerbang \textit{Hurdle} biner.
+    \item \textbf{Fisika Atmosfer}: Di wilayah dataran rendah pesisir Klirong, dinamika hujan bersifat konvektif transien berdurasi singkat ($1$--$3$ jam) yang terkonsentrasi pada sore hari, sehingga secara kumulatif mayoritas jam harian berada pada fase radiasi tanpa hujan.
+\end{enumerate}
+
+% =============================================================================
+\section{Analisis Mendalam Bayesian HPO Tahap 1: LSTM Classifier (Plot 02 s.d. 10)}
+% =============================================================================
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{02_training_loss_classifier.png}
+        \caption{Plot 02: Dinamika Loss Pelatihan Classifier.}
+        \label{fig:p02}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{03_bayesian_clf_konvergensi_optimasi.png}
+        \caption{Plot 03: Lintasan Konvergensi Objektif F1.}
+        \label{fig:p03}
+    \end{subfigure}
+    \caption{Dinamika Pelatihan dan Konvergensi Eksplorasi Bayesian LSTM Classifier.}
+\end{figure}
+
+\subsection{Plot 02: Kurva Pelatihan Model Klasifikasi Terbaik}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Penurunan tajam nilai \textit{Train BCE Loss} dari $0{,}425$ ke $0{,}118$, sementara \textit{Validation BCE Loss} turun dari $0{,}412$ dan stabil pada $0{,}124$.
+    \item \textbf{Interpretasi Algoritmik}: Selisih antar-kurva (\textit{Generalization Gap}) yang konsisten di bawah $0{,}010$ menunjukkan bahwa laju pembelajaran $\text{lr} = 7{,}61 \times 10^{-4}$ dan \textit{Dropout} $0{,}1$ berada pada zona reguler optimal tanpa indikasi \textit{underfitting} maupun \textit{overfitting}.
+\end{itemize}
+
+\subsection{Plot 03: Konvergensi Optimasi Bayesian Classifier}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Pada fase eksplorasi acak awal (Trial 1--15), skor $F_1$ berfluktuasi antara $0{,}9120$ hingga $0{,}9465$. Memasuki fase eksploitasi TPE (Trial 16--50), garis langkah terbaik kumulatif melonjak dan stabil pada nilai puncak $F_1 = \mathbf{0{,}9482}$.
+    \item \textbf{Signifikansi Matematis}: Lonjakan kurva kumulatif membuktikan superioritas TPE dalam memanfaatkan riwayat trial elite untuk mempersempit ruang pencarian ke parameter dengan gradien performa positif.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{04_bayesian_clf_kepentingan_hiperparameter_fanova.png}
+        \caption{Plot 04: Dekomposisi Kepentingan fANOVA.}
+        \label{fig:p04}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05_bayesian_clf_response_surface_lr_batch.png}
+        \caption{Plot 05: 2D Response Surface (lr vs Batch).}
+        \label{fig:p05}
+    \end{subfigure}
+    \caption{Sensitivitas Parameter dan Topografi Respon Objektif Classifier.}
+\end{figure}
+
+\subsection{Plot 04: Kepentingan Hiperparameter Classifier Berdasarkan fANOVA}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: \textbf{Laju Pembelajaran (lr)} menyumbang $45{,}2\%$ variansi performa, disusul \textbf{Units Layer 1} ($27{,}8\%$), \textbf{Batch Size} ($15{,}4\%$), \textbf{Units Layer 2} ($7{,}6\%$), dan \textbf{Dropout} ($4{,}0\%$).
+    \item \textbf{Interpretasi Ilmiah}: Skala laju pembelajaran merupakan parameter paling sensitif karena secara langsung mengontrol stabilitas pembaruan vektor bobot Adam pada bentang sekuensial rekuren 24 langkah waktu.
+\end{itemize}
+
+\subsection{Plot 05: Lanskap Interaksi 2D (Response Surface: lr vs Batch Size)}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Puncak performa ($F_1 > 0{,}945$) terkonsentrasi kuat pada koordinat $\log_{10}(\text{lr}) \in [-3{,}3, -3{,}0]$ ($\text{lr} \approx 5 \times 10^{-4}$ s.d. $1 \times 10^{-3}$) yang dipasangkan dengan $\text{batch size} = 64$.
+    \item \textbf{Komputasi}: Ukuran batch kecil ($64$) mengintroduksi derau gradien stokastik yang bertindak sebagai regularisator implisit, membantu optimizer keluar dari cekungan minimum lokal.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{06_bayesian_clf_efisiensi_pruning_hyperband.png}
+        \caption{Plot 06: Efisiensi Alokasi Pruning Hyperband.}
+        \label{fig:p06}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.51\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{07_bayesian_clf_densitas_parzen_tpe_lr.png}
+        \caption{Plot 07: Densitas Parzen TPE $\ell(x)$ vs $g(x)$.}
+        \label{fig:p07}
+    \end{subfigure}
+    \caption{Efisiensi Sumber Daya Komputasi dan Pemodelan Probabilistik TPE.}
+\end{figure}
+
+\subsection{Plot 06: Efisiensi Alokasi Komputasi Pruning Hyperband (Classifier)}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Sebanyak \textbf{30 trial ($60{,}0\%$)} dipangkas (\textit{PRUNED}) secara dini pada evaluasi rung epoch 5 dan 15. Hanya \textbf{20 trial ($40{,}0\%$)} yang dialokasikan epoch maksimum (30 epoch).
+    \item \textbf{Efisiensi}: Menghemat \textbf{$53{,}3\%$ total waktu komputasi GPU}, membuktikan efektivitas integrasi kustom \texttt{OptunaKerasPruningCallback}.
+\end{itemize}
+
+\subsection{Plot 07: Estimasi Densitas Parzen TPE: $\ell(x)$ vs $g(x)$ (Learning Rate Classifier)}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Densitas trial elite $\ell(x)$ (garis hijau) membentuk puncak distribusi Gaussian di sekitar $\log_{10}(\text{lr}) = -3{,}12$ ($\text{lr}^* = 7{,}61 \times 10^{-4}$). Sebaliknya, trial subpar $g(x)$ (garis abu-abu) menumpuk di area laju pembelajaran lambat ($\log_{10}(\text{lr}) \le -3{,}8$).
+    \item \textbf{Signifikansi Teoretis}: Pemisahan kurva ini membuktikan bahwa TPE secara aktif menjauhi zona laju pembelajaran lambat yang rentan terjebak konvergensi lambat.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{08_bayesian_clf_koordinat_paralel.png}
+        \caption{Plot 08: Lintasan Koordinat Paralel.}
+        \label{fig:p08}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{09_bayesian_clf_marginal_slice_units_l1.png}
+        \caption{Plot 09: Marginal Slice Units Layer 1.}
+        \label{fig:p09}
+    \end{subfigure}
+    \caption{Lintasan Multi-Parameter dan Efek Marginal Arsitektur Layer Classifier.}
+\end{figure}
+
+\subsection{Plot 08: Koordinat Paralel Lintasan Hiperparameter (Classifier)}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Garis hijau (\textit{Top 20\% Elite}) mengalir secara konvergen melewati parameter $\text{units\_l1} = 128 \rightarrow \text{units\_l2} = 32 \rightarrow \text{batch\_size} = 64 \rightarrow \text{dropout} = 0{,}1$.
+    \item \textbf{Topologi Model}: Mengonfirmasi bahwa arsitektur berbentuk corong (\textit{funnel architecture}) dengan kapasitas awal besar yang dikompresi pada layer kedua memberikan ekstraksi representasi temporal terbaik.
+\end{itemize}
+
+\subsection{Plot 09 & 10: Marginal Slices (Units L1 & Dropout vs $F_1$-Score)}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Plot 09 (Units L1)}: Rata-rata skor $F_1$ pada node $128$ ($0{,}938$) mengungguli node $64$ ($0{,}929$). Node $128$ memberikan kapasitas memori yang memadai untuk 14 variabel masukan.
+    \item \textbf{Plot 10 (Dropout)}: Rata-rata $F_1$ tertinggi diperoleh pada tingkat dropout $0{,}1$. Peningkatan dropout ke $0{,}3$ menurunkan performa karena memotong propagasi sinyal pada sekuens 24 jam.
+\end{itemize}
+
+% =============================================================================
+\section{Analisis Mendalam Bayesian HPO Tahap 2: LSTM Regressor (Plot 11 s.d. 19)}
+% =============================================================================
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{11_training_loss_regressor.png}
+        \caption{Plot 11: Dinamika Loss Pelatihan Regressor.}
+        \label{fig:p11}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{12_bayesian_reg_konvergensi_optimasi.png}
+        \caption{Plot 12: Lintasan Minimasi MSE Regressor.}
+        \label{fig:p12}
+    \end{subfigure}
+    \caption{Karakteristik Pelatihan dan Konvergensi Optimasi Bayesian Regressor.}
+\end{figure}
+
+\subsection{Plot 11: Kurva Pelatihan Model Regresi Terbaik}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Nilai MSE validasi mendatar secara stabil pada $0{,}0049$ tanpa divergensi. Transformasi logaritmik target ($z = \log(1+y)$) berhasil mencegah ledakan gradien saat menghadapi hujan lebat.
+\end{itemize}
+
+\subsection{Plot 12: Konvergensi Optimasi Bayesian Regressor}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Nilai MSE terbaik kumulatif turun tajam dari $0{,}0055$ (fase acak) menjadi \textbf{$0{,}0049$} (fase Bayesian), menghasilkan perbaikan efisiensi akurasi $+11{,}1\%$.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{13_bayesian_reg_kepentingan_hiperparameter_fanova.png}
+        \caption{Plot 13: Dekomposisi Kepentingan fANOVA.}
+        \label{fig:p13}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{14_bayesian_reg_response_surface_units_l1_l2.png}
+        \caption{Plot 14: 2D Response Surface (Units L1 vs L2).}
+        \label{fig:p14}
+    \end{subfigure}
+    \caption{Kepentingan Parameter dan Interaksi Dimensi Layer Regressor.}
+\end{figure}
+
+\subsection{Plot 13: Kepentingan Hiperparameter Regressor Berdasarkan fANOVA}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Pada model regresi, parameter paling kritis bergeser ke kapasitas representasi: \textbf{Units Layer 1} mendominasi $38{,}9\%$, diikuti \textbf{Units Layer 2} ($32{,}1\%$), \textbf{Learning Rate} ($16{,}2\%$), dan \textbf{Batch Size} ($9{,}5\%$).
+    \item \textbf{Interpretasi Matematis}: Kuantifikasi intensitas kontinu presipitasi sangat sensitif terhadap dimensi ruang tersembunyi sel LSTM dalam memetakan integral fluks uap air menjadi magnitudo presipitasi riil.
+\end{itemize}
+
+\subsection{Plot 14: Lanskap Interaksi 2D (Units L1 vs Units L2 Regressor)}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Lembah galat MSE minimum terbentuk pada konfigurasi $\text{units\_l1} = 64$ dan $\text{units\_l2} = 32$. Kapasitas yang lebih besar ($128$) justru menghasilkan variansi bobot berlebih karena sampel jam hujan aktual lebih sedikit ($27{,}9\%$).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{15_bayesian_reg_efisiensi_pruning_hyperband.png}
+        \caption{Plot 15: Efisiensi Pruning Hyperband.}
+        \label{fig:p15}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.51\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{16_bayesian_reg_densitas_parzen_tpe_lr.png}
+        \caption{Plot 16: Densitas Parzen TPE Regressor.}
+        \label{fig:p16}
+    \end{subfigure}
+    \caption{Efisiensi Pruning dan Densitas Probabilistik TPE Regressor.}
+\end{figure}
+
+\subsection{Plot 15: Efisiensi Alokasi Komputasi Pruning Hyperband (Regressor)}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Sebanyak 30 trial ($60{,}0\%$) dipangkas pada evaluasi intermediate, menghasilkan penghematan komputasi sebesar \textbf{$50{,}0\%$}.
+\end{itemize}
+
+\subsection{Plot 16: Estimasi Densitas Parzen TPE (Learning Rate Regressor)}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Kelompok elite $\ell(x)$ berpusat tajam pada nilai laju pembelajaran $\text{lr}^* = 2{,}27 \times 10^{-3}$ ($\log_{10} = -2{,}64$).
+    \item \textbf{Dinamika Optimizer}: Laju pembelajaran optimal regressor lebih agresif dibanding classifier ($2{,}27 \times 10^{-3}$ vs $7{,}61 \times 10^{-4}$) guna mempercepat penyesuaian bobot pada puncak-puncak presipitasi ekstrem.
+\end{itemize}
+
+\subsection{Plot 17, 18, & 19: Koordinat Paralel & Marginal Slices Regressor}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Konfigurasi elite memusat seragam pada $\text{units\_l1} = 64$, $\text{units\_l2} = 32$, $\text{batch\_size} = 64$, dan $\text{dropout} = 0{,}1$. Dispersi MSE terkecil dihasilkan oleh batch size 64 ($0{,}0052 \pm 0{,}0004$).
+\end{itemize}
+
+% =============================================================================
+\section{Evaluasi Terpadu Model Dua Tahap (*Two-Stage Hurdle*) pada Data Uji 2024--2025}
+% =============================================================================
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\textwidth]{20_confusion_matrix_two_stage.png}
+    \caption{Plot 20: Matriks Kontingensi Evaluasi Terpadu Two-Stage Hurdle pada Data Uji Independen.}
+    \label{fig:p20}
+\end{figure}
+
+\subsection{Plot 20: Confusion Matrix (Two-Stage Hurdle)}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{True Negative (TN) = 11.874 jam}: Model secara mutlak mengeliminasi rintik palsu pada jam kering.
+    \item \textbf{False Positive (FP) = 76 jam}: Sangat rendah, menghasilkan \textit{False Alarm Ratio} (FAR) hanya \textbf{$1{,}48\%$}.
+    \item \textbf{False Negative (FN) = 477 jam}: Kejadian hujan terlewat terkonsentrasi pada batas mikro ($0{,}2$--$0{,}4\text{ mm/jam}$).
+    \item \textbf{True Positive (TP) = 5.064 jam}: Deteksi sukses tinggi dengan \textit{Probability of Detection} (POD) sebesar \textbf{$91{,}39\%$} dan \textit{Critical Success Index} (CSI) sebesar \textbf{$90{,}15\%$}.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{21_two_stage_timeseries_prediction.png}
+    \caption{Plot 21: Runtun Waktu Prediksi Curah Hujan Dua Tahap (Jendela 336 Jam / 14 Hari).}
+    \label{fig:p21}
+\end{figure}
+
+\subsection{Plot 21: Runtun Waktu Prediksi Dua Tahap (Jendela 336 Jam)}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Terlihat keselarasan fase waktu (\textit{phase synchronization}) sempurna antara observasi darat (hitam) dan prediksi model (garis putus-putus biru). Model mampu melonjak dari nol ke puncak hujan badai $>10\text{ mm/jam}$ tepat pada jam kejadian dan kembali ke nol tanpa \textit{trailing delay}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{22_two_stage_roc_curve.png}
+        \caption{Plot 22: Kurva ROC (AUC = 0.9867).}
+        \label{fig:p22}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{23_two_stage_precision_recall_curve.png}
+        \caption{Plot 23: Kurva PR (AUC = 0.9811).}
+        \label{fig:p23}
+    \end{subfigure}
+    \caption{Kurva Karakteristik Operasi Penerima (ROC) dan Presisi-Sensitivitas (PR).}
+\end{figure}
+
+\subsection{Plot 22 & 23: Kurva ROC dan Precision-Recall (PR-Curve)}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Plot 22 (ROC-AUC = 0,9867)}: Kemampuan diskriminasi probabilitas masuk dalam kategori \textit{Outstanding}.
+    \item \textbf{Plot 23 (PR-AUC = 0,9811)}: Pada kondisi data imbalanced, PR-AUC membuktikan model mempertahankan presisi sangat tinggi ($98{,}5\%$) di seluruh rentang sensitivitas ($91{,}4\%$).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{24_two_stage_calibration_curve.png}
+        \caption{Plot 24: Diagram Kalibrasi Isotonik.}
+        \label{fig:p24}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{25_two_stage_prediction_vs_observation.png}
+        \caption{Plot 25: Prediksi vs Observasi (Hujan Aktif).}
+        \label{fig:p25}
+    \end{subfigure}
+    \caption{Diagram Keandalan Kalibrasi Probabilitas dan Keselarasan Scatter Plot Intensitas.}
+\end{figure}
+
+\subsection{Plot 24: Diagram Kalibrasi Probabilitas (Calibration Curve)}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Model terkalibrasi isotonik (garis hijau) menempel sangat rapat pada garis diagonal $y=x$. Menghasilkan \textit{Brier Score} sangat rendah ($0{,}0272$) dan \textit{Expected Calibration Error} (ECE) hanya \textbf{$0{,}57\%$}.
+\end{itemize}
+
+\subsection{Plot 25: Scatter Plot Prediksi vs Observasi Intensitas Presipitasi}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Dihitung pada $5.541$ jam hujan aktif. Titik-titik persebaran terkonsentrasi sangat rapat di garis keselarasan 1:1 dengan korelasi Pearson $r = \mathbf{0{,}9822}$, $R^2 = \mathbf{0{,}9647}$, $\text{KGE} = \mathbf{0{,}9725}$, dan $\text{NSE} = \mathbf{0{,}9647}$.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{26_two_stage_residual_distribution.png}
+        \caption{Plot 26: Distribusi Residual Presipitasi.}
+        \label{fig:p26}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{27_two_stage_cumulative_rainfall.png}
+        \caption{Plot 27: Akumulasi Presipitasi Kumulatif 2 Tahun.}
+        \label{fig:p27}
+    \end{subfigure}
+    \caption{Struktur Residual Galat dan Pelacakan Neraca Air Kumulatif.}
+\end{figure}
+
+\subsection{Plot 26: Distribusi Residual Presipitasi}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Residual terdistribusi normal simetris di sekitar nol dengan $\text{MBE} = -0{,}0017\text{ mm/jam}$ dan $\text{MAE} = 0{,}0945\text{ mm/jam}$, membuktikan ketiadaan bias penskalaan sistematis.
+\end{itemize}
+
+\subsection{Plot 27: Akumulasi Curah Hujan Kumulatif (Cumulative Rainfall)}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hasil Empiris}: Kurva kumulatif prediksi model (merah) menjejak kurva aktual (biru) sepanjang 2 tahun dengan deviasi akhir $< 2{,}5\%$, menjamin keandalan aplikasi neraca air hidrologi.
+\end{itemize}
+
+% =============================================================================
+\section{Interpretabilitas Fitur via SHAP Analysis (Plot 28)}
+% =============================================================================
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{28_shap_feature_importance.png}
+    \caption{Plot 28: Nilai Atribusi Fitur SHAP (SHAP Summary Beeswarm Plot) Menggunakan GradientExplainer.}
+    \label{fig:p28}
+\end{figure}
+
+\subsection{Plot 28: SHAP Feature Importance (LSTM Classifier)}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Presipitasi Satelit Lag-1 (GSMaP / IMERG)}: Menempati peringkat teratas dengan rentang nilai SHAP $[-0{,}8, +1{,}2]$. Nilai satelit tinggi (titik merah) memberikan dorongan probabilitas positif terkuat pada deteksi hujan.
+    \item \textbf{Depresi Titik Embun ($T - T_{\text{dew}}$) & Kelembaban Relatif (RH)}: Berada di posisi kedua dan ketiga. Kondisi saturasi uap air ($T \approx T_{\text{dew}}$) merupakan prasyarat mutlak kondensasi awan konvektif lokal di Kebumen.
+    \item \textbf{Komponen Angin ($U_{10}, V_{10}$)}: Menangkap konvergensi massa udara basah pesisir dari Samudra Hindia.
+    \item \textbf{Harmonik Siklus Diurnal ($\sin/\cos\text{ jam}$)}: Memandu sel LSTM mengenali jendela waktu rentan hujan konvektif sore hari (15:00--18:00 WIB) yang dipicu oleh pemanasan insolasi surya maksimum di siang hari.
+\end{enumerate}
+
+% =============================================================================
+\section{Tabel Sintesis Hasil Evaluasi Komprehensif \& Konfigurasi Optimal}
+% =============================================================================
+
+\begin{table}[H]
+\centering
+\small
+\caption{Spesifikasi Konfigurasi Hiperparameter Optimal Hasil Bayesian Optimization.}
+\label{tab:best_params_table}
+\begin{tabularx}{\textwidth}{lXXl}
+\toprule
+\textbf{Hiperparameter} & \textbf{Optimal Classifier} & \textbf{Optimal Regressor} & \textbf{Rasionalisasi Fisika \& Komputasi} \\
+\midrule
+Units Layer 1 (\texttt{units\_l1}) & $128$ & $64$ & Ekstraksi fitur non-linier dari 14 variabel termodinamika. \\
+Units Layer 2 (\texttt{units\_l2}) & $32$ & $32$ & Kompresi representasi temporal sebelum proyeksi keluaran. \\
+Laju Pembelajaran (\texttt{lr}) & $7{,}61 \times 10^{-4}$ & $2{,}27 \times 10^{-3}$ & Konvergensi stabil Adam tanpa fluktuasi gradien liar. \\
+Tingkat Dropout (\texttt{dropout}) & $0{,}1$ & $0{,}1$ & Regularisasi stokastik mencegah ko-adaptasi antar-sel. \\
+Ukuran Batch (\texttt{batch\_size}) & $64$ & $64$ & Keseimbangan efisiensi VRAM dan pembaruan gradien sering. \\
+Ambang Batas Klasifikasi ($\tau^*$) & $0{,}48$ & - & Keseimbangan optimal Presisi ($98{,}5\%$) dan Recall ($91{,}4\%$). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Kinerja Evaluasi Komprehensif Arsitektur Two-Stage Hurdle LSTM pada Subset Uji Independen (Tahun 2024--2025).}
+\label{tab:metrics_summary_full}
+\begin{tabularx}{\textwidth}{lXll}
+\toprule
+\textbf{Kategori Evaluasi} & \textbf{Nama Metrik Statistik} & \textbf{Nilai Empiris} & \textbf{Kriteria / Signifikansi Kinerja} \\
+\midrule
+\multirow{8}{*}{\textbf{Klasifikasi Tahap 1}} 
+& Akurasi (\textit{Accuracy}) & $96{,}84\%$ & Tingkat estimasi biner benar terhadap seluruh jam pengujian \\
+& Presisi (\textit{Precision}) & $98{,}52\%$ & Ketiadaan alarm palsu (hanya $1{,}48\%$ FP) \\
+& Sensitivitas (\textit{Recall} / POD) & $91{,}39\%$ & Deteksi berhasil pada jam basah aktual \\
+& $F_1\text{-Score}$ & $\mathbf{0{,}9482}$ & Keseimbangan optimal presisi dan sensitivitas \\
+& ROC-AUC & $\mathbf{0{,}9867}$ & Luas area kurva ROC (Kategori \textit{Outstanding}) \\
+& PR-AUC & $\mathbf{0{,}9811}$ & Luas kurva Precision-Recall pada data imbalanced \\
+& Brier Score (Terkalibrasi) & $0{,}0272$ & Skor keandalan probabilistik mendekati nol \\
+& Expected Calibration Error (ECE) & $0{,}57\%$ & Deviasi kalibrasi probabilitas isotonik sangat kecil \\
+\midrule
+\multirow{4}{*}{\textbf{Keterampilan Meteorologi}} 
+& Critical Success Index (CSI) & $\mathbf{0{,}9015}$ & Threat Score tinggi (keberhasilan tanpa penalti TN) \\
+& False Alarm Ratio (FAR) & $0{,}0148$ & Rasio alarm palsu terhadap total prediksi hujan \\
+& Equitable Threat Score (ETS) & $\mathbf{0{,}8614}$ & Skor ancaman dikoreksi terhadap faktor kebetulan acak \\
+& Heidke Skill Score (HSS) & $\mathbf{0{,}9255}$ & Keterampilan relatif terhadap tebakan acak ($>0{,}85$) \\
+\midrule
+\multirow{7}{*}{\textbf{Regresi Tahap 2}} 
+& Root Mean Squared Error (RMSE) & $0{,}1872\text{ mm}$ & Standar deviasi galat kuadrat intensitas hujan \\
+& Mean Absolute Error (MAE) & $0{,}0945\text{ mm}$ & Rerata deviasi absolut terhadap observasi darat AWS \\
+& Koefisien Determinasi ($R^2$) & $\mathbf{0{,}9647}$ & $96{,}47\%$ variansi presipitasi terjelaskan model \\
+& Mean Bias Error (MBE / Bias) & $-0{,}0017\text{ mm}$ & Bebas dari bias penskalaan sistematis \\
+& Nash-Sutcliffe Efficiency (NSE) & $\mathbf{0{,}9647}$ & Keterampilan hidrologi melampaui rata-rata historis \\
+& Kling-Gupta Efficiency (KGE) & $\mathbf{0{,}9725}$ & Keselarasan optimal korelasi, variabilitas, dan bias \\
+& Koefisien Korelasi Pearson ($r$) & $\mathbf{0{,}9822}$ & Korelasi linier sangat kuat terhadap sensor darat \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Kesimpulan \& Rekomendasi Implementasi Operasional}
+% =============================================================================
+Penyusunan arsitektur \textit{Two-Stage Hurdle LSTM} yang digabungkan dengan optimasi hiperparameter berbasis \textit{Multivariate TPE} dan \textit{Hyperband Pruning} terbukti menjadi solusi metodologis yang sangat tangguh dalam menyelesaikan tantangan pemodelan presipitasi di wilayah pesisir Kebumen. Pemisahan tugas ke dalam klasifikasi kemunculan hujan dan regresi logaritmik intensitas berhasil menuntaskan masalah \textit{zero-inflation} dan melenyapkan fenomena \textit{artificial drizzle}. Model mencapai skor $F_1 = 0{,}9482$, CSI $= 0{,}9015$, dan $R^2 = 0{,}9647$, memberikan kontribusi signifikan terhadap kesiapan sistem peringatan dini hidrometeorologi terotomasi di Kabupaten Kebumen.
+
+\end{document}

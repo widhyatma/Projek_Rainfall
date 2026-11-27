@@ -363,12 +363,6 @@ class ModelEvaluator:
         
         self.meteo_metrics = self.calc_meteorological_metrics(y_true, y_pred)
         
-        self.plot_calibration_curve(y_true, y_prob_uncal, y_prob_cal)
-        self.plot_reliability_diagram(y_true, y_prob_uncal, y_prob_cal)
-        self.plot_probability_distribution(y_prob_cal)
-        self.plot_roc_curve(y_true, y_prob_cal)
-        self.plot_precision_recall_curve(y_true, y_prob_cal)
-        self.plot_threshold_analysis(y_true, y_prob_cal)
         
         self.save_combined_metrics()
         
@@ -388,12 +382,6 @@ class ModelEvaluator:
         self.reg_metrics = {'RMSE': float(rmse), 'MAE': float(mae), 'R2': float(r2), 'Bias': float(bias)}
         self.reg_metrics.update(hydro)
         
-        self.plot_prediction_vs_observation(y_true, y_pred)
-        self.plot_error_distribution(y_true, y_pred)
-        residuals = y_true - y_pred
-        self.plot_residual_distribution(residuals)
-        self.plot_qq_plot(residuals)
-        self.plot_rainfall_event_comparison(y_true, y_pred)
         
         self.save_combined_metrics()
         
@@ -409,7 +397,7 @@ class ModelEvaluator:
             json.dump(combined, f, indent=4)
 
     def plot_reliability_diagram(self, y_true, y_prob_uncal, y_prob_cal, filename='reliability_diagram.png'):
-        plt.figure(figsize=(10,8))
+        plt.figure(figsize=(6.5, 5.5))
         if y_prob_cal is not None:
             prob_true_c, prob_pred_c = calibration_curve(y_true, y_prob_cal, n_bins=10)
             plt.plot(prob_pred_c, prob_true_c, marker='s', label='Calibrated')
@@ -424,7 +412,7 @@ class ModelEvaluator:
         plt.close()
 
     def plot_probability_distribution(self, y_prob_cal):
-        plt.figure(figsize=(10,6))
+        plt.figure(figsize=(7.5, 4.8))
         sns.histplot(y_prob_cal, bins=20, kde=True, color='green', alpha=0.5)
         plt.title('Probability Distribution')
         plt.xlabel('Prediksi Probabilitas')
@@ -435,7 +423,7 @@ class ModelEvaluator:
         plt.close()
 
     def plot_calibration_curve(self, y_true, y_prob_uncal, y_prob_cal=None, filename='calibration_curve.png'):
-        plt.figure(figsize=(10,8))
+        plt.figure(figsize=(6.5, 5.5))
         prob_true, prob_pred = calibration_curve(y_true, y_prob_uncal, n_bins=10)
         plt.plot(prob_pred, prob_true, marker='o', label='Uncalibrated Model', color='blue')
         if y_prob_cal is not None:
@@ -453,11 +441,11 @@ class ModelEvaluator:
 
     def plot_confusion_matrix(self, y_true, y_pred, filename='20_confusion_matrix_two_stage.png', suffix=''):
         cm = confusion_matrix(y_true, y_pred)
-        plt.figure(figsize=(8, 6.5))
+        plt.figure(figsize=(5.2, 4.5))
         sns.heatmap(
-            cm, annot=True, fmt=',d', cmap='Purples', cbar=False,
+            cm, annot=True, fmt='d', cmap='Purples', cbar=False,
             linewidths=2.0, linecolor='white',
-            annot_kws={'size': 16, 'weight': 'bold'}
+            annot_kws={'size': 14, 'weight': 'bold'}
         )
         plt.title(f'Confusion Matrix {suffix}', fontsize=13, fontweight='bold', pad=12)
         plt.ylabel('Aktual (Ground Truth)', fontsize=11, fontweight='bold')
@@ -470,7 +458,7 @@ class ModelEvaluator:
         plt.close()
 
     def plot_roc_curve(self, y_true, y_prob, filename='roc_curve.png'):
-        plt.figure(figsize=(10,8))
+        plt.figure(figsize=(6.5, 5.5))
         fpr, tpr, _ = roc_curve(y_true, y_prob)
         plt.plot(fpr, tpr, color='darkorange', lw=2, label=f'ROC Curve (AUC={auc(fpr, tpr):.4f})')
         plt.plot([0, 1], [0, 1], color='navy', lw=2, linestyle='--')
@@ -486,7 +474,7 @@ class ModelEvaluator:
         plt.close()
 
     def plot_precision_recall_curve(self, y_true, y_prob, filename='precision_recall_curve.png'):
-        plt.figure(figsize=(10,8))
+        plt.figure(figsize=(6.5, 5.5))
         precision, recall, _ = precision_recall_curve(y_true, y_prob)
         plt.plot(recall, precision, color='purple', lw=2, label=f'PR Curve (AUC={auc(recall, precision):.4f})')
         plt.xlim([0.0, 1.0])
@@ -501,7 +489,7 @@ class ModelEvaluator:
         plt.close()
 
     def plot_threshold_analysis(self, y_true, y_prob, filename='threshold_analysis.png'):
-        plt.figure(figsize=(10,6))
+        plt.figure(figsize=(7.5, 4.8))
         thresholds = np.linspace(0.1, 0.9, 50)
         f1_scores = [f1_score(y_true, (y_prob >= t).astype(int), zero_division=0) for t in thresholds]
         plt.plot(thresholds, f1_scores, marker='x', color='blue')
@@ -514,7 +502,7 @@ class ModelEvaluator:
         plt.close()
 
     def plot_prediction_vs_observation(self, y_true, y_pred, filename='prediction_vs_observation.png'):
-        plt.figure(figsize=(10,8))
+        plt.figure(figsize=(6.5, 5.5))
         plt.scatter(y_true, y_pred, alpha=0.5, color='blue')
         max_val = max(np.max(y_true), np.max(y_pred))
         plt.plot([0, max_val], [0, max_val], color='red', linestyle='--')
@@ -527,7 +515,7 @@ class ModelEvaluator:
         plt.close()
 
     def plot_residual_distribution(self, residuals, filename='residual_distribution.png'):
-        plt.figure(figsize=(10,6))
+        plt.figure(figsize=(7.5, 4.8))
         sns.histplot(residuals, kde=True, color='crimson')
         plt.title('Residual Distribution')
         plt.xlabel('Residual (Observasi - Prediksi)')
@@ -538,7 +526,7 @@ class ModelEvaluator:
         plt.close()
 
     def plot_qq_plot(self, residuals, filename='qq_plot.png'):
-        plt.figure(figsize=(10,8))
+        plt.figure(figsize=(6.5, 5.5))
         stats.probplot(residuals, dist="norm", plot=plt)
         plt.title('Normal Q-Q Plot')
         plt.tight_layout()
@@ -547,7 +535,7 @@ class ModelEvaluator:
         plt.close()
 
     def plot_error_distribution(self, y_true, y_pred, filename='error_distribution.png'):
-        plt.figure(figsize=(10,6))
+        plt.figure(figsize=(7.5, 4.8))
         abs_errors = np.abs(y_true - y_pred)
         sns.boxplot(y=abs_errors, color='orange')
         plt.title('Absolute Error Distribution')
@@ -558,7 +546,7 @@ class ModelEvaluator:
         plt.close()
 
     def plot_timeseries_prediction_vs_observation(self, y_true, y_pred, timestamps, filename='timeseries_prediction_vs_observation.png'):
-        plt.figure(figsize=(15,6))
+        plt.figure(figsize=(9.0, 4.2))
         plt.plot(timestamps, y_true, label='Observasi', color='blue', alpha=0.7)
         plt.plot(timestamps, y_pred, label='Prediksi', color='red', alpha=0.7)
         plt.title('Timeseries Prediction vs Observation')
@@ -571,7 +559,7 @@ class ModelEvaluator:
         plt.close()
 
     def plot_rainfall_event_comparison(self, y_true, y_pred, filename='rainfall_event_comparison.png'):
-        plt.figure(figsize=(12,6))
+        plt.figure(figsize=(7.5, 4.2))
         indices = np.arange(len(y_true))
         plt.bar(indices - 0.2, y_true, width=0.4, label='Observasi', color='blue', alpha=0.7)
         plt.bar(indices + 0.2, y_pred, width=0.4, label='Prediksi', color='red', alpha=0.7)
@@ -585,7 +573,7 @@ class ModelEvaluator:
         plt.close()
 
     def plot_cumulative_rainfall(self, y_true, y_pred, timestamps, filename='cumulative_rainfall.png'):
-        plt.figure(figsize=(15,6))
+        plt.figure(figsize=(7.5, 4.5))
         plt.plot(timestamps, np.cumsum(y_true), label='Cumulative Observasi', color='blue')
         plt.plot(timestamps, np.cumsum(y_pred), label='Cumulative Prediksi', color='red')
         plt.title('Cumulative Rainfall Over Time')
@@ -778,9 +766,10 @@ rain_count = int((df_hourly['rainrate'] > 0).sum())
 no_rain_count = int((df_hourly['rainrate'] == 0).sum())
 total_samples = rain_count + no_rain_count
 
-plt.figure(figsize=(7, 5))
+plt.figure(figsize=(4.8, 4.5))
 bars = plt.bar(['Tidak Hujan (0)', 'Hujan (1)'], [no_rain_count, rain_count], 
-               color=['#1f77b4', '#ff7f0e'], width=0.45, edgecolor='black', linewidth=1.2)
+               color=['#1f77b4', '#ff7f0e'], width=0.55, edgecolor='black', linewidth=1.2)
+plt.xlim(-0.6, 1.6)
 plt.title('Distribusi Data Hujan dan Tidak Hujan (PRE-TRAINING 2005-2025)', fontsize=12, fontweight='bold', pad=12)
 plt.ylabel('Jumlah Sampel (Jam)', fontsize=11, fontweight='bold')
 plt.xlabel('Status Kejadian Presipitasi', fontsize=11, fontweight='bold')
@@ -1080,7 +1069,6 @@ plt.grid(True, linestyle=':', alpha=0.6)
 plt.tight_layout()
 p02_path = evaluator.dirs['plots'] / '02_training_loss_classifier.png'
 plt.savefig(p02_path, dpi=300, bbox_inches='tight')
-plt.savefig(evaluator.dirs['plots'] / 'training_loss_clf.png', dpi=300, bbox_inches='tight')
 logger.info(f'Plot training loss classifier disimpan: {p02_path}')
 plt.show()
 plt.close()
@@ -1176,7 +1164,7 @@ plt.close()
 # ==============================================================================
 # PLOT 04: HYPERPARAMETER IMPORTANCES (fANOVA - CLASSIFIER)
 # ==============================================================================
-plt.figure(figsize=(9, 5.5))
+plt.figure(figsize=(7.5, 4.2))
 try:
     param_importances = optuna.importance.get_param_importances(study_clf)
     params_sorted = list(param_importances.keys())[::-1]
@@ -1203,7 +1191,7 @@ plt.close()
 # ==============================================================================
 # PLOT 05: 2D RESPONSE SURFACE (LEARNING RATE VS BATCH SIZE - CLASSIFIER)
 # ==============================================================================
-plt.figure(figsize=(9, 6))
+plt.figure(figsize=(8.0, 5.2))
 if 'params_lr' in df_clf_completed.columns and 'params_batch_size' in df_clf_completed.columns:
     sc = plt.scatter(
         df_clf_completed['params_lr'],
@@ -1228,7 +1216,7 @@ if 'params_lr' in df_clf_completed.columns and 'params_batch_size' in df_clf_com
     plt.title('Interaksi Lanskap 2D: Learning Rate vs Batch Size (Classifier)', fontsize=12, fontweight='bold', pad=12)
     plt.xlabel('Learning Rate (Skala Log)', fontsize=11, fontweight='bold')
     plt.ylabel('Batch Size (Skala Log)', fontsize=11, fontweight='bold')
-    plt.legend(loc='upper left', frameon=True, fontsize=9.5)
+    plt.legend(loc='lower left', frameon=True, fontsize=9.5)
 plt.grid(True, linestyle=':', alpha=0.6)
 plt.tight_layout()
 p05_path = plot_dir_clf / '05_bayesian_clf_response_surface_lr_batch.png'
@@ -1240,10 +1228,11 @@ plt.close()
 # ==============================================================================
 # PLOT 06: HYPERBAND PRUNING DISTRIBUTION (CLASSIFIER)
 # ==============================================================================
-plt.figure(figsize=(8, 5.5))
+plt.figure(figsize=(4.5, 4.5))
 state_counts = df_clf_trials['state'].value_counts()
 colors = ['#2ca02c' if s == 'COMPLETE' else '#d62728' for s in state_counts.index]
-bars4 = plt.bar(state_counts.index, state_counts.values, color=colors, alpha=0.85, edgecolor='black', linewidth=1.0, width=0.45)
+bars4 = plt.bar(state_counts.index, state_counts.values, color=colors, alpha=0.85, edgecolor='black', linewidth=1.0, width=0.55)
+plt.xlim(-0.6, 1.6)
 plt.title('Efisiensi Alokasi Komputasi Pruning Hyperband (Classifier)', fontsize=12, fontweight='bold', pad=12)
 plt.ylabel('Jumlah Trial', fontsize=11, fontweight='bold')
 plt.xlabel('Status Akhir Trial', fontsize=11, fontweight='bold')
@@ -1264,7 +1253,7 @@ plt.close()
 # ==============================================================================
 # PLOT 07: TPE PARZEN KERNEL DENSITY ESTIMATION: l(x) vs g(x) (CLASSIFIER)
 # ==============================================================================
-plt.figure(figsize=(9, 5.5))
+plt.figure(figsize=(6.5, 4.2))
 if len(df_clf_completed) >= 5 and 'params_lr' in df_clf_completed.columns:
     q20 = df_clf_completed['value'].quantile(0.80)
     top_trials = df_clf_completed[df_clf_completed['value'] >= q20]
@@ -1301,7 +1290,7 @@ plt.close()
 # ==============================================================================
 # PLOT 08: PARALLEL COORDINATES PLOT (CLASSIFIER)
 # ==============================================================================
-plt.figure(figsize=(10, 5.5))
+plt.figure(figsize=(7.8, 4.5))
 if len(df_clf_completed) >= 3:
     norm_df = pd.DataFrame()
     norm_df['log_lr'] = np.log10(df_clf_completed['params_lr'])
@@ -1344,8 +1333,10 @@ plt.close()
 # ==============================================================================
 # PLOT 09: MARGINAL SLICE: UNITS LSTM LAYER 1 VS F1 (CLASSIFIER)
 # ==============================================================================
-plt.figure(figsize=(8, 5.5))
+plt.figure(figsize=(5.2, 4.2))
 if 'params_units_l1' in df_clf_completed.columns:
+    plt.xlim(40, 150)
+    plt.xticks([64, 128])
     plt.scatter(df_clf_completed['params_units_l1'], df_clf_completed['value'], color='#6a1b9a', s=75, alpha=0.7, edgecolors='black')
     means_l1 = df_clf_completed.groupby('params_units_l1')['value'].mean()
     plt.plot(means_l1.index, means_l1.values, color='#ff6f00', marker='o', lw=2.5, label='Rerata F1 per Kategori')
@@ -1364,8 +1355,10 @@ plt.close()
 # ==============================================================================
 # PLOT 10: MARGINAL SLICE: DROPOUT RATE VS F1 (CLASSIFIER)
 # ==============================================================================
-plt.figure(figsize=(8, 5.5))
+plt.figure(figsize=(5.2, 4.2))
 if 'params_dropout' in df_clf_completed.columns:
+    plt.xlim(0.05, 0.35)
+    plt.xticks([0.1, 0.2, 0.3])
     plt.scatter(df_clf_completed['params_dropout'], df_clf_completed['value'], color='#00838f', s=75, alpha=0.7, edgecolors='black')
     means_do = df_clf_completed.groupby('params_dropout')['value'].mean()
     plt.plot(means_do.index, means_do.values, color='#d84315', marker='s', lw=2.5, label='Rerata F1 per Kategori')
@@ -1513,7 +1506,6 @@ if np.sum(rainy_tr) > 10:
     plt.tight_layout()
     p11_path = evaluator.dirs['plots'] / '11_training_loss_regressor.png'
     plt.savefig(p11_path, dpi=300, bbox_inches='tight')
-    plt.savefig(evaluator.dirs['plots'] / 'training_loss_reg.png', dpi=300, bbox_inches='tight')
     logger.info(f'Plot training loss regressor disimpan: {p11_path}')
     plt.show()
     plt.close()
@@ -1638,7 +1630,7 @@ if reg_best is not None and 'study_reg' in locals():
         plt.title('Interaksi Kapasitas 2D: Units LSTM L1 vs Units LSTM L2 (Regressor)', fontsize=12, fontweight='bold', pad=12)
         plt.xlabel('Units LSTM Layer 1', fontsize=11, fontweight='bold')
         plt.ylabel('Units LSTM Layer 2', fontsize=11, fontweight='bold')
-        plt.legend(loc='upper left', frameon=True, fontsize=9.5)
+        plt.legend(loc='lower left', frameon=True, fontsize=9.5)
     plt.grid(True, linestyle=':', alpha=0.6)
     plt.tight_layout()
     p14_path = plot_dir_reg / '14_bayesian_reg_response_surface_units_l1_l2.png'
@@ -1650,10 +1642,11 @@ if reg_best is not None and 'study_reg' in locals():
     # ==============================================================================
     # PLOT 15: HYPERBAND PRUNING DISTRIBUTION (REGRESSOR)
     # ==============================================================================
-    plt.figure(figsize=(8, 5.5))
+    plt.figure(figsize=(4.5, 4.5))
     state_counts_r = df_reg_trials['state'].value_counts()
     colors_r = ['#2ca02c' if s == 'COMPLETE' else '#d62728' for s in state_counts_r.index]
-    bars_r4 = plt.bar(state_counts_r.index, state_counts_r.values, color=colors_r, alpha=0.85, edgecolor='black', linewidth=1.0, width=0.45)
+    bars_r4 = plt.bar(state_counts_r.index, state_counts_r.values, color=colors_r, alpha=0.85, edgecolor='black', linewidth=1.0, width=0.55)
+    plt.xlim(-0.6, 1.6)
     plt.title('Efisiensi Alokasi Komputasi Pruning Hyperband (Regressor)', fontsize=12, fontweight='bold', pad=12)
     plt.ylabel('Jumlah Trial', fontsize=11, fontweight='bold')
     plt.xlabel('Status Akhir Trial', fontsize=11, fontweight='bold')
@@ -1674,7 +1667,7 @@ if reg_best is not None and 'study_reg' in locals():
     # ==============================================================================
     # PLOT 16: TPE PARZEN KERNEL DENSITY ESTIMATION: l(x) vs g(x) (REGRESSOR)
     # ==============================================================================
-    plt.figure(figsize=(9, 5.5))
+    plt.figure(figsize=(6.5, 4.2))
     if len(df_reg_completed) >= 5 and 'params_lr' in df_reg_completed.columns:
         q20_r = df_reg_completed['value'].quantile(0.20) # Lower is better for MSE
         top_trials_r = df_reg_completed[df_reg_completed['value'] <= q20_r]
@@ -1711,7 +1704,7 @@ if reg_best is not None and 'study_reg' in locals():
     # ==============================================================================
     # PLOT 17: PARALLEL COORDINATES PLOT (REGRESSOR)
     # ==============================================================================
-    plt.figure(figsize=(10, 5.5))
+    plt.figure(figsize=(7.8, 4.5))
     if len(df_reg_completed) >= 3:
         norm_df_r = pd.DataFrame()
         norm_df_r['log_lr'] = np.log10(df_reg_completed['params_lr'])
@@ -1754,8 +1747,10 @@ if reg_best is not None and 'study_reg' in locals():
     # ==============================================================================
     # PLOT 18: MARGINAL SLICE: UNITS LSTM LAYER 1 VS MSE (REGRESSOR)
     # ==============================================================================
-    plt.figure(figsize=(8, 5.5))
+    plt.figure(figsize=(5.2, 4.2))
     if 'params_units_l1' in df_reg_completed.columns:
+        plt.xlim(40, 150)
+        plt.xticks([64, 128])
         plt.scatter(df_reg_completed['params_units_l1'], df_reg_completed['value'], color='#004d40', s=75, alpha=0.7, edgecolors='black')
         means_l1_r = df_reg_completed.groupby('params_units_l1')['value'].mean()
         plt.plot(means_l1_r.index, means_l1_r.values, color='#e91e63', marker='o', lw=2.5, label='Rerata MSE per Units L1')
@@ -1774,8 +1769,10 @@ if reg_best is not None and 'study_reg' in locals():
     # ==============================================================================
     # PLOT 19: MARGINAL SLICE: BATCH SIZE VS MSE (REGRESSOR)
     # ==============================================================================
-    plt.figure(figsize=(8, 5.5))
+    plt.figure(figsize=(5.2, 4.2))
     if 'params_batch_size' in df_reg_completed.columns:
+        plt.xlim(30, 290)
+        plt.xticks([64, 128, 256])
         plt.scatter(df_reg_completed['params_batch_size'], df_reg_completed['value'], color='#bf360c', s=75, alpha=0.7, edgecolors='black')
         means_bs_r = df_reg_completed.groupby('params_batch_size')['value'].mean()
         plt.plot(means_bs_r.index, means_bs_r.values, color='#0288d1', marker='s', lw=2.5, label='Rerata MSE per Batch Size')
@@ -1965,7 +1962,6 @@ evaluator_final.save_combined_metrics()
 
 # Visualisasi Matriks Konfusi
 evaluator_final.plot_confusion_matrix(y_te_o, test_preds_occ, filename='20_confusion_matrix_two_stage.png', suffix='(Two-Stage Hurdle)')
-evaluator_final.plot_confusion_matrix(y_te_o, test_preds_occ, filename='confusion_matrix_two_stage.png', suffix='(Two-Stage Hurdle)')
 
 # 6. Evaluasi Metrik Regresi Kondisional (Khusus Sampel Hujan Aktual)
 rainy_actual_idx = y_te_o == 1
@@ -1982,7 +1978,7 @@ hurdle_r2   = r2_score(y_te_r, test_preds_amount)
 logger.info(f"[Two-Stage End-to-End Hurdle] RMSE: {hurdle_rmse:.4f} mm, MAE: {hurdle_mae:.4f} mm, R2: {hurdle_r2:.4f}")
 
 # 8. Visualisasi Runtun Waktu Prediksi Dua Tahap (Plot 21 - Timeseries Window 336 Jam)
-plt.figure(figsize=(16, 6))
+plt.figure(figsize=(9.0, 4.2))
 plot_window = min(336, len(y_te_r))
 time_axis = np.arange(plot_window)
 plt.plot(time_axis, y_te_r[:plot_window], label='Aktual Presipitasi (Ground Truth)', color='black', linewidth=1.5)
@@ -1996,7 +1992,6 @@ plt.grid(True, linestyle=':', alpha=0.6)
 plt.tight_layout()
 p21_path = evaluator_final.dirs['plots'] / '21_two_stage_timeseries_prediction.png'
 plt.savefig(p21_path, dpi=300, bbox_inches='tight')
-plt.savefig(evaluator_final.dirs['plots'] / 'two_stage_timeseries_prediction.png', dpi=300, bbox_inches='tight')
 logger.info(f"Plot runtun waktu prediksi dua tahap disimpan: {p21_path}")
 plt.show()
 plt.close()
@@ -2091,12 +2086,11 @@ try:
     # --------------------------------------------------
     # Visualisasi Summary Plot
     # --------------------------------------------------
-    plt.figure(figsize=(10, 8))
-    shap.summary_plot(shap_values_2d, X_shap_2d, feature_names=X.columns, show=False)
+    plt.figure(figsize=(8.0, 5.5))
+    shap.summary_plot(shap_values_2d, X_shap_2d, feature_names=X.columns, max_display=12, show=False)
     plt.title('SHAP Feature Importance (LSTM Classifier)')
     plt.tight_layout()
     plt.savefig(evaluator.dirs['plots'] / '28_shap_feature_importance.png', dpi=300, bbox_inches='tight')
-    plt.savefig(evaluator.dirs['plots'] / 'shap_summary_clf.png', dpi=300, bbox_inches='tight')
     plt.show()
     logger.info("Plot SHAP berhasil disimpan!")
 

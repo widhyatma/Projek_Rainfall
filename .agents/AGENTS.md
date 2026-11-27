@@ -52,7 +52,7 @@ When configuring sequence length (lookback window) for LSTM/BiLSTM models:
 ### Scientific Confusion Matrix & Visualization Standards
 When rendering Confusion Matrices for model evaluation and conceptual verification in this repository:
 1. **Model Evaluation Matrices (XGBoost vs LSTM)**:
-   - **Clean Numeric Format**: Display raw sample counts ($N$) with comma thousand separators (`fmt=',d'`). Never add verbose cards, subtitles, or redundant formula annotations inside evaluation heatmaps.
+   - **Clean Numeric Format**: Display raw sample counts ($N$) as clean integers without comma thousand separators (`fmt='d'`). Never add verbose cards, subtitles, or redundant formula annotations inside evaluation heatmaps.
    - **Model-Differentiated Colormaps**: 
      - **Tree-Based (XGBoost)**: Standardize on `cmap='Blues'`.
      - **Deep Learning (LSTM / BiLSTM)**: Standardize on `cmap='Purples'`.
@@ -78,6 +78,36 @@ When handling missing data reconstruction across AWS IoT meteorological ground s
    - **Magnus-Tetens Consistency**: Always enforce $T_{\text{dew}} \le T_{\text{ambient}}$ across all reconstructed timesteps (`df['dewpoint'] = np.minimum(df['dewpoint'], df['temperature'])`).
    - **Physical Humidity Bounding**: Hard clip relative humidity to $10\% \le RH \le 100\%$.
    - **Savitzky-Golay Zero-Phase Filtering**: Apply Savitzky-Golay filter ($W=15, \text{poly}=2$) to eliminate sensor ADC quantization stepping while preserving diurnal crests, troughs, and rain-induced drops.
+5. **Boundary-Conditioned Residual Bridging & Transition Continuity ($C^0$ & $C^1$ Guardrail)**:
+   - **Mandatory Boundary Endpoint Extraction**: Sebelum mengisi *gap* $[t_a, t_b]$, wajib mengekstrak nilai observasi riil batas dari database: $Y_{\text{start}} = y(t_a - 1)$ dan $Y_{\text{end}} = y(t_b + 1)$.
+   - **Cosine-Hermite Residual Blending**: Hitung diskrepansi batas $\delta_{\text{start}} = Y_{\text{start}} - \hat{y}(t_a)$ dan $\delta_{\text{end}} = Y_{\text{end}} - \hat{y}(t_b)$, lalu terapkan bobot kurva-S Cosinus:
+     $$w(t) = \frac{1 - \cos\left(\pi \frac{t - t_a}{t_b - t_a}\right)}{2}$$
+     $$\tilde{y}(t) = \hat{y}(t) + \left[ (1 - w(t)) \cdot \delta_{\text{start}} + w(t) \cdot \delta_{\text{end}} \right]$$
+   - **Zero Step-Jump Invariant**: Menjamin selisih transisi di kedua ujung bernilai tepat $\Delta = 0{,}00$, melenyapkan seluruh lonjakan vertikal (*step-jump*) maupun patahan (*cliff*), dengan tetap mempertahankan 100% dinamika fluktuasi fisis di dalam *gap*.
+6. **Canonical Automated Execution Notebook (`pipeline_imputasi_otomatis.ipynb`)**:
+   - Notebook kanonikal untuk eksekusi imputasi otomatis mandiri adalah `Model_Imputasi/pipeline_imputasi_otomatis.ipynb`.
+   - Mengenkapsulasi kelas `UniversalMeteorologicalImputer` yang menjalankan seluruh 5 fase secara sekuensial:
+     1. Grid Resampling 1-Menit & Spline Gap Mikro ($\le 15$ menit).
+     2. Rekonstruksi Gap Makro (> 15 menit) via *Companion Spatial Ridge Transfer* / Universal Bi-LSTM.
+     3. *Boundary-Conditioned Residual Bridging* ($C^0$ & $C^1$ Continuity, $\Delta = 0{,}00$ di kedua ujung batas).
+     4. Penegakan Batas Termodinamika (Magnus-Tetens $T_{\text{dew}} \le T_{\text{ambient}}$, $10\% \le RH \le 100\%$) & Pemulusan Savitzky-Golay ($W=15, \text{poly}=2$).
+     5. Ekspor Multi-Destinasi Otomatis: CSV Bersih, Sinkronisasi SQLite (`meteo_local_cache.db`), dan Visualisasi Diagnostik 300 DPI.
+7. **Adaptive Phase-Shift Discrepancy Audit & Natural Dynamic Damping Guardrail (AAR-DRN)**:
+   - **Pre-Correction Discrepancy Audit**: Sebelum menerapkan koreksi pergeseran fase, wajib menghitung selisih real-time terhadap stasiun pendamping kontinu:
+     $$\Delta_{\text{offset}}(t) = y_{\text{target}}(t) - (y_{\text{ref}}(t) + D_{\text{nominal}})$$
+   - **Kondisi Deteksi Fase**:
+     - Jika $|\Delta_{\text{offset}}(t)| \le \epsilon_{\text{low}}$ (misal $\le 0{,}50^\circ\text{C}$ untuk suhu, $\le 0{,}60\text{ hPa}$ untuk tekanan), fase dinilai **TIDAK bergeser** (variasi mikroklimat alami). DILARANG melakukan koreksi agresif / *hard overwrite*; pertahankan 100% dinamika sensor mentah asli.
+     - Jika $|\Delta_{\text{offset}}(t)| \ge \epsilon_{\text{high}}$ (misal $\ge 1{,}80^\circ\text{C}$ atau $\ge 2{,}00\text{ hPa}$), terdeteksi **pergeseran fase (*regime shift*) nyata**.
+   - **Natural Dynamic Damping & Soft Relaxation**:
+     - Hindari pemotongan kaku (*hard-cuts*) yang menghasilkan garis artifisial atau terlalu rata.
+     - Gunakan bobot adaptif: $\alpha(t) = \text{clip}\left(\frac{|\Delta_{\text{offset}}(t)| - \epsilon_{\text{low}}}{\epsilon_{\text{high}} - \epsilon_{\text{low}}}, 0{,}0, 1{,}0\right)$.
+     - Ekstrak tekstur frekuensi tinggi alami sensor $\eta(t) = y_{\text{target}}(t) - \text{LowPass}(y_{\text{target}}(t))$ dan lakukan peredaman:
+       $$\tilde{y}(t) = y_{\text{target}}(t) - \alpha(t) \cdot \Delta_{\text{offset}}(t) + \lambda \cdot (1 - \alpha(t)) \cdot \eta(t)$$
+     - Menjamin kontinuitas turunan $C^0$ dan $C^1$ dengan selisih batas $\Delta = 0{,}00$ dan pemulihan profil diurnal alami.
+8. **Firebase Telemetry Canonical Schema Invariant (Dew Point: 'dew' ONLY)**:
+   - Variabel kanonikal tunggal untuk titik embun di Firebase RTDB `/auto_weather_stat/<node>/data` adalah **`'dew'`** (float).
+   - Variabel `'dew_point'` adalah variabel usang (*deprecated / legacy*) dan **DILARANG KERAS** ditulis kembali ke dalam payload Firebase agar tidak mengotori skema basis data aktif.
+   - Setiap payload record reguler wajib memuat: `'timestamp'`, `'temperature'`, `'humidity'`, `'pressure'`, `'dew'`, `'volt'`, `'rainfall'`, `'rainrate'`.
 
 
 ### SQLite Local Telemetry Cache & Direct Query Protocol (`meteo_local_cache.db`)

@@ -64,6 +64,9 @@ scratch/
 /DeepLearning_Satelit/results_xgboost.zip
 /LSTM_Bayesian/outputs/
 /LSTM_Bayesian/outputs_bayesian/
+/LSTM_Bayesian/outputs_lstm_bayesian/
+/LSTM_Bayesian/__results___files/
+/LSTM_Bayesian/results.zip
 outputs_bayesian/
 main.cpp
 /Model_Imputasi/cuaca_gabungan_jerukagung.csv

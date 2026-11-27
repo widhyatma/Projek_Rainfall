@@ -48,18 +48,26 @@ class SpatialTransferEngine:
     def predict(self, df_companion, var_name):
         """
         Predicts target station values from companion station stream.
+        Handles missing companion values cleanly by returning NaN where companion is missing.
         """
         if var_name not in self.models:
             raise KeyError(f"Spatial model for '{var_name}' has not been fitted yet.")
             
         model = self.models[var_name]
-        hour = df_companion.index.hour + df_companion.index.minute / 60.0
-        X = np.column_stack([
-            df_companion[var_name].values,
-            np.sin(2 * np.pi * hour / 24.0),
-            np.cos(2 * np.pi * hour / 24.0)
-        ])
-        return model.predict(X)
+        valid_comp = df_companion[var_name].notna()
+        preds = pd.Series(index=df_companion.index, dtype=float)
+        
+        if valid_comp.sum() > 0:
+            sub_idx = df_companion.index[valid_comp]
+            hour = sub_idx.hour + sub_idx.minute / 60.0
+            X = np.column_stack([
+                df_companion.loc[valid_comp, var_name].values,
+                np.sin(2 * np.pi * hour / 24.0),
+                np.cos(2 * np.pi * hour / 24.0)
+            ])
+            preds.loc[valid_comp] = model.predict(X)
+            
+        return preds
 
     @staticmethod
     def calculate_correlation_matrix(node_dict, var_name='temperature'):
